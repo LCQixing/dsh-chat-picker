@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Chat picker",
+    "zh": "消息挑选器"
+  },
+  "description": {
+    "en": "Pick, export and share chat messages in DeepSeek Harness.",
+    "zh": "在 DeepSeek Harness 里勾选、导出与分享对话消息。"
+  },
+  "plugins": [
+    {
+      "name": "dsh-chat-picker",
+      "title": {
+        "en": "Chat picker",
+        "zh": "消息挑选器"
+      },
+      "description": {
+        "en": "Click the list icon at the right of a session header to enter picker mode, tick a question or its reply (linked by default, each can be unticked alone), then use the bar to copy, export Markdown / HTML / JSON / TXT, or forward to the composer or a new session. \"Create link\" gives a LAN link, or a public link once the \"Public tunnel\" switch is on — a public link hands the snapshot to a third-party tunnel service (cloudflared or localhost.run) and exposes it on the internet; only the snapshot is readable, never the interface or its APIs, and the tunnel closes itself after 30 minutes. Snapshots are stored under chat-picker/shares in the local DSH home. Turning this plugin off removes the entry point and stops every link and tunnel.",
+        "zh": "在会话标题栏右侧点清单图标进入挑选模式，勾选问题或回复（默认联动，可单独取消），再用工具条复制、导出 Markdown / HTML / JSON / TXT、转发到输入框或新会话。「生成链接」可生成局域网链接，或经「公网隧道」开关生成外部服务也能打开的公网链接——公网链接会把快照交给第三方隧道服务（cloudflared 或 localhost.run）暴露到公网，只有快照可读、拿不到界面与接口，30 分钟自动关闭。快照保存在本机 DSH 主目录下的 chat-picker/shares。关闭本插件后入口、链接与隧道全部停用。"
+      },
+      "icon": "https://raw.githubusercontent.com/LCQixing/dsh-chat-picker/main/icon.svg",
+      "author": "dsh-chat-picker contributors",
+      "homepage": "https://github.com/LCQixing/dsh-chat-picker",
+      "repository": {
+        "url": "https://github.com/LCQixing/dsh-chat-picker"
+      },
+      "metadata": {
+        "keywords": [
+          "deepseek-harness",
+          "dsh",
+          "chat",
+          "export",
+          "share"
+        ],
+        "labels": []
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1796639365,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/LCQixing/dsh-chat-picker",
+            "commit": "c5534d6820e5137c86416d5b50d4f3f3f4ea4cf3"
+          },
+          "engines": {
+            "dsh": "^0.2.3-alpha.2"
+          }
+        }
+      ]
+    }
+  ]
+}

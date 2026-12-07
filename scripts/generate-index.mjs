@@ -12,6 +12,12 @@
  *
  * The DSH install used for validation comes from DSH_INSTALL_DIR or --dsh.
  * Without one the document is still written and a warning is printed.
+ *
+ * A packaged DSH keeps its packages inside app.asar, which only Electron's
+ * patched Node can read. Run this with DSH's own Node to get the official
+ * validation; any other Node writes the same document and says it skipped it:
+ *
+ *   ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" scripts/generate-index.mjs
  */
 
 import { execFileSync } from 'node:child_process'
@@ -31,10 +37,36 @@ const manifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'
 const localeEn = JSON.parse(readFileSync(path.join(root, 'locale', 'en.json'), 'utf8'))
 const localeZh = JSON.parse(readFileSync(path.join(root, 'locale', 'zh.json'), 'utf8'))
 
+/**
+ * Locate the git executable.
+ *
+ * A shell started before Git was installed does not have it on PATH yet, which
+ * would otherwise fail the release step with an opaque ENOENT. Fall back to the
+ * usual install locations before giving up.
+ * @returns {string}
+ */
+function resolveGit() {
+  const candidates = process.platform === 'win32'
+    ? [
+      path.join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Git', 'cmd', 'git.exe'),
+      path.join(process.env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'Git', 'cmd', 'git.exe'),
+      path.join(process.env.LOCALAPPDATA ?? '', 'Programs', 'Git', 'cmd', 'git.exe'),
+    ]
+    : ['/usr/bin/git', '/usr/local/bin/git', '/opt/homebrew/bin/git']
+  // Prefer an absolute path: it works even when PATH is stale. Anything else
+  // is found by the spawn itself.
+  for (const candidate of candidates) {
+    if (candidate !== '' && existsSync(candidate)) return candidate
+  }
+  return 'git'
+}
+
+const GIT = resolveGit()
+
 /** Run one git command, or return null when git cannot answer. */
 function git(...argv) {
   try {
-    return execFileSync('git', argv, {
+    return execFileSync(GIT, argv, {
       cwd: root,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -60,7 +92,7 @@ const repository = repositoryUrl()
 const indexPath = path.join(root, 'index.json')
 
 if (commit === null || !/^[0-9a-f]{40}$/.test(commit)) {
-  console.error('generate-index: no 40-character commit — commit the release before generating the index')
+  console.error(`generate-index: could not read a 40-character commit with "${GIT}" — commit the release first`)
   process.exit(1)
 }
 if (repository === null) {
