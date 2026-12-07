@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Chat picker">
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#3b6ef6"/>
+  <g fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 44h60"/>
+    <path d="M34 64h60"/>
+    <path d="M34 84h34"/>
+  </g>
+  <g fill="#ffffff">
+    <rect x="20" y="37" width="14" height="14" rx="4"/>
+    <rect x="20" y="57" width="14" height="14" rx="4"/>
+    <rect x="20" y="77" width="14" height="14" rx="4"/>
+  </g>
+  <g fill="none" stroke="#3b6ef6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23.5 44.2l2.6 2.7 4.4-5"/>
+    <path d="M23.5 64.2l2.6 2.7 4.4-5"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M86 96h20"/>
+    <path d="M97 86l10 10-10 10"/>
+  </g>
+</svg>

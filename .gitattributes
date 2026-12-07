@@ -1,0 +1,7 @@
+# Keep every text file LF, on every platform.
+#
+# Without this, Git for Windows (core.autocrlf=true) warns on every add and
+# checks files out with CRLF, so a contributor on Windows and one on macOS keep
+# rewriting each other's files. The plugin is read by DSH on all platforms, so
+# one canonical ending is worth pinning.
+* text=auto eol=lf

@@ -1,0 +1,5 @@
+# One bundle row: the host half is inert, the browser half mounts from the
+# same package manifest through `dsh.client`.
+- insert:
+    - id: chat-picker
+      name: dsh-chat-picker
