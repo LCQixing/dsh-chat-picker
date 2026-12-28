@@ -28,6 +28,7 @@
 | 方式 | 做法 |
 |---|---|
 | **索引（推荐）** | 侧边栏 **Plugins → Discover → Index sources**，粘贴本仓库地址 `https://github.com/LCQixing/dsh-chat-picker`，再从 Discover 安装 |
+| 命令行 | `dsh plugin --profile web add github:LCQixing/dsh-chat-picker` |
 | 手动 | `plugin_manager` 的 `install_bundle`，spec 用 `git+https://github.com/LCQixing/dsh-chat-picker#<40位commit>` |
 
 索引地址也可以是任意 JSON 地址（`https://…/index.json`），本仓库根目录的 `index.json` 就是格式 1 的索引。适配 DSH `^0.2.3-alpha.2`。
@@ -170,3 +171,5 @@ DSH **没有官方插件市场**，Discover 只列用户自己添加的索引源
 ## 许可
 
 MIT
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库并展示其插件信息。This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
