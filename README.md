@@ -28,7 +28,7 @@ Pulling a few useful turns out of a long conversation no longer means manually d
 | Method | How |
 |---|---|
 | **Index (recommended)** | Sidebar **Plugins → Discover → Index sources**, paste this repo's URL `https://github.com/LCQixing/dsh-chat-picker`, then install from Discover |
-| CLI | `dsh plugin --profile web add github:LCQixing/dsh-chat-picker` |
+| CLI | `dsh plugin --profile web add dsh-chat-picker` |
 | Manual | `plugin_manager`'s `install_bundle`, with spec `git+https://github.com/LCQixing/dsh-chat-picker#<40-char-commit>` |
 
 The index source can also be any JSON URL (`https://…/index.json`); this repo's root `index.json` is a format-1 index. Requires DSH `^0.2.3-alpha.2`.
