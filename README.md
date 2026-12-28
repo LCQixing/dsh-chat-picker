@@ -1,226 +1,172 @@
 # dsh-chat-picker
 
-按「轮」勾选对话 → 复制 / 导出 / 转发。全部在浏览器里完成，不读会话日志、不上传任何内容。
+🌐 **English** | [简体中文](README.zh-CN.md)
 
-> 起因：现成的分享类插件都靠"猜"页面结构来分轮（例如从 `[data-turn-tail]` 往回走兄弟节点），
-> 宿主一旦把一轮的行放进分组容器，分组就塌掉、勾选跟着错位。这个插件按行上的
-> `data-chat-turn` 归组、按 `data-chat-flow-key` 记录选中，勾选框直接锚进行内。
+**A conversation picker for DeepSeek Harness (DSH): select the turns you want, then copy, export to a file, forward to a new session, or generate a share link for others to view.**
 
-## 一组对话 = 问题 + 回复，各一个框
+Pulling a few useful turns out of a long conversation no longer means manually drag-selecting text, or exporting everything and deleting the rest. Open pick mode, tick the checkbox next to each question and reply you want, and do whatever you like with the selection. Everything runs locally — no session logs are read and nothing is uploaded.
 
-DSH 把**一次回复**渲染成多个 `assistant-step` 行（每个模型步一行），所以"按行勾"会把一段回答
-拆成好几段。这里按 `data-chat-turn` 归并成一组：
+![Pick mode (UI shown in Chinese)](docs/screenshots/pick-mode.png)
 
-| 框 | 管什么 | 位置 |
-|---|---|---|
-| 问题框 | 你这一轮的所有提问（含插话） | 提问气泡行首 |
-| 回复框 | 这一轮的全部回答（多个 step 合成一段） | 回复正文第一行 |
+## Highlights
 
-- **默认联动**：勾其中一个，另一个自动一起勾上（一组对话整体被选中）；
-- **可以单独取消**：再点一次回复框，就只有问题被选中（导出也只带问题）；
-- 两侧都取消 → 这一组整体移除；
-- 只有一侧的轮次（比如系统触发的轮）只有一个框。
+- **Pick by turn, never misaligned**: one turn = one question + one full reply. The question and reply checkboxes are linked by default, so ticking one selects the whole turn; tick again to drop just one side — export only the questions, say. `Shift`+click selects a range, `Ctrl/⌘ + A` selects everything (including earlier history that hasn't loaded yet).
+- **Copy**: Markdown or plain text, ready to paste anywhere.
+- **Export to file**: `.md` / `.html` / `.json` / `.txt`. The HTML export is a self-contained page with no external resources — it opens offline and adapts to dark mode.
+- **Forward**: fill the current composer, copy and paste into a new session, or just copy to the clipboard.
+- **Share links**: save the selection as a local snapshot and generate a LAN link or a public https link, copied automatically so you can send it straight away.
+- **Include-tools toggle**: exports contain body text only by default; turn it on to include tool calls and reasoning traces, handy for post-mortems.
 
-联动对「晚到」和「分号」两种情况都成立：回复还在流式渲染时先点了问题，回复出现后会自动补勾并补捕获；
-如果宿主把提问和回复编号成了相邻的两个 turn，这两组会合并成一个可选单位。
+## Quick start
 
-选中时**被勾中的那一侧**的行会加淡蓝底色，取消其中一侧就只褪掉那一侧。
+1. Click the list icon at the right of the session title bar to enter pick mode;
+2. Tick the turns you want (`Shift` for a range, `Ctrl/⌘ + A` for all);
+3. Hit **Copy** / **Export** / **Forward** / **Generate link**, then press `Esc` to exit.
 
-## 功能
+## Install
 
-| 能力 | 说明 |
+| Method | How |
 |---|---|
-| 分组勾选 | 问题框与回复框各一个，默认联动、可单独取消 |
-| 连选 | `Shift` + 点击选中一段轮次区间 |
-| 全选 / 清空 | 工具条按钮，或 `Ctrl/⌘ + A` |
-| 含工具 | 一个开关：默认只导出正文；打开后把工具调用与思考过程一起带上 |
-| 复制 | Markdown 或纯文本（宿主写入器 → `execCommand` 两级降级） |
-| 导出 | `.md` / `.html`（自包含、带结构样式、暗色自适应）/ `.json` / `.txt` |
-| 转发 | 填入当前输入框（走 composer 的 `InputActions`）、新会话（复制 + 新建）、只复制 |
-| 生成链接 | 下拉三项：**局域网链接**（存成本机快照并复制，地址取「对外地址」配置，浏览器里则跟随页面地址）、**公网链接**（把同一份快照变成外部服务也能打开的 https 链接）、**公网隧道**开关（右侧滑动按钮，开启时高亮、关闭时变灰，点一下开、再点一下关；30 分钟自动关闭） |
-| 登录链接 | 只在 设置 → 通用设置 里：复制带令牌的登录链接，origin 自动换算成「对外地址」 |
-| 退出 | `Esc` |
+| **Index (recommended)** | Sidebar **Plugins → Discover → Index sources**, paste this repo's URL `https://github.com/LCQixing/dsh-chat-picker`, then install from Discover |
+| Manual | `plugin_manager`'s `install_bundle`, with spec `git+https://github.com/LCQixing/dsh-chat-picker#<40-char-commit>` |
 
-导出文件名形如 `会话标题-20261203-1745.md`，标题取页面标题，取不到时用「会话摘录」。
+The index source can also be any JSON URL (`https://…/index.json`); this repo's root `index.json` is a format-1 index. Requires DSH `^0.2.3-alpha.2`.
 
-导出结构：
+## Feature details
+
+| Capability | Description |
+|---|---|
+| Grouped picking | One checkbox for the question, one for the reply; linked by default, individually removable. One-sided turns (e.g. system-triggered) get a single checkbox |
+| Range select | `Shift` + click to select a span of turns |
+| Select all / clear | Toolbar buttons, or `Ctrl/⌘ + A`; select-all pages through earlier history and selects it too |
+| Include tools | Toggle: body text only by default; on = tool calls and reasoning included |
+| Copy | Markdown or plain text (host writer → `execCommand` two-level fallback) |
+| Export | `.md` / `.html` (self-contained, styled, dark-mode aware) / `.json` / `.txt` |
+| Forward | Fill the current composer (via the composer's `InputActions`), new session (copy + create), or copy only |
+| Generate link | Three-item dropdown, see "Share links & security" below |
+| Login link | Only in Settings → General: copies a token-bearing login link, with the origin rewritten to the configured public address |
+| Exit | `Esc` or the toolbar's Exit button |
+
+Export filenames look like `session-title-20261203-1745.md`, taken from the page title (falling back to a default name). Export structure:
 
 ```markdown
-### 3. 第 3 轮
+### 3. Turn 3
 
-**你**
+**You**
 
-<你的问题>
+<your question>
 
-**助手**
+**Assistant**
 
-<整段回答，多个 step 合成一段>
+<the full reply, multiple steps merged into one>
 ```
 
-## 勾选框为什么不会错位
+One implementation note: DSH renders a single reply as multiple `assistant-step` rows, so picking by row would shred one answer into pieces. This plugin groups rows by their `data-chat-turn` attribute, tracks selection by `data-chat-flow-key`, and anchors each checkbox inside its row, leaving positioning to layout — so scrolling, streaming appends, and collapse/expand never misalign the checkboxes. Tick a question while its reply is still streaming and the reply is auto-ticked when it appears.
 
-勾选框不是画在固定浮层上再按 `getBoundingClientRect()` 摆位（那样一旦行的盒子和可见文本不是同一层，
-滚动后就会累积偏移），而是**作为行元素的第一个子节点插入**，位置交给布局：行左边缘就是勾选框的右边缘。
-所以滚动、流式追加、折叠展开都不需要重新测量；行被 React 重渲染丢掉勾选框时，`MutationObserver` 会补回；
-退出挑选模式时移除全部节点，并把临时加的 `position: relative` 还原。
+## Share links & security
 
-## 用法
+![Generate-link menu (UI shown in Chinese)](docs/screenshots/share-menu.png)
 
-1. 会话标题栏右侧的清单图标进入挑选模式；
-2. 点问题框或回复框勾选这一组（默认两侧一起），再点一次可单独取消某一侧；`Shift` 连选多组；
-3. 选 **复制** / **导出** / **转发**；
-4. `Esc` 或「退出」结束。
+The "Generate link" dropdown has three items:
 
-## 传输体积与速度
+- **LAN link**: saves the selection as a local snapshot and generates a link reachable on the same LAN / Tailscale network, copied automatically. The address comes from the public-address setting; when generated in a browser it follows the page address.
+- **Public link**: turns the same snapshot into an https link that external services can open. If the tunnel is off, clicking starts it first.
+- **Public tunnel toggle**: a sliding switch on the right — highlighted when on, grey when off, click to toggle, **auto-closes after 30 minutes**. Status is re-probed from the host every time pick mode opens, so it never shows a stale state.
 
-快照响应按 `Accept-Encoding` 协商 **gzip**，并且总是带显式 `content-length`：
+![Shared snapshot page (UI shown in Chinese)](docs/screenshots/snapshot.png)
 
-| 场景 | 线上字节 | 耗时 |
-|---|---|---|
-| 119 KB 快照，未压缩（localhost.run） | 119,014 B | 24 秒 |
-| 同一快照，gzip（localhost.run） | 755 B | 2.2 秒 |
-| 同一快照，未压缩（cloudflared） | 119,014 B | 0.6 秒 |
-| 同一快照，gzip（cloudflared） | 760 B | 1.4 秒 |
+Security is the point of this design: the public tunnel **does not point at DSH's port**. The host starts a separate proxy listening only on a random `127.0.0.1` port, the tunnel forwards only that proxy, and the proxy answers exactly two kinds of requests —
 
-两个设计点：
-
-- **gzip**：快照绝大部分是重复的标签与内联 CSS，压缩比通常在 10 倍以上。慢速公网隧道上这是数量级的差别；
-- **显式 `content-length`**：没有它，客户端无法区分"完整响应"和"中途断流的响应"——后者会返回 200 状态码加半截内容，对脚本和 agent 来说是最难排查的静默失败。
-
-## 公网隧道开关
-
-下拉菜单第三行是**公网隧道**开关，右侧是滑动按钮：
-
-- **开启时高亮**（滑块右移、轨道变蓝），**关闭时变灰**；
-- 点一下开启，再点一下关闭；开关不会关闭菜单，所以能立刻看到状态变化；
-- 开启过程中开关禁用，避免重复点击；
-- **每次进入挑选模式都会向宿主重新探测一次状态**——隧道 30 分钟会自己关闭，不探测的话开关会一直显示"已开启"。
-
-「公网链接」在隧道未开启时点击会自动先开隧道，所以开关只是让你能提前开好（这样点公网链接时链路不到 1 秒，剪贴板一次就能写入）。
-
-## 隧道后端
-
-| 后端 | 何时使用 | 特点 |
-|---|---|---|
-| `cloudflared` | 二进制存在且能运行 | 优先。免费层不限速，大快照更快 |
-| `localhost.run`（ssh） | cloudflared 不可用或启动失败 | 降级。走本机 ssh，**零下载** |
-
-插件启动时会先用 `cloudflared --version` 探测一次并缓存结论，避免"半截/损坏的二进制让每次开隧道都先失败一遍"。
-缓存按二进制的大小与修改时间作键，所以补齐或替换二进制后无需重启 DSH。
-后端切换时会杀掉失败的子进程，确保旧域名不会残留应答。
-cloudflared 放在 `$DSH_HOME/chat-picker/tools/`（或 `DSH_CHAT_PICKER_TOOLS_DIR`）；不下载也能用，ssh 后端是兜底。
-
-## 公网链接的暴露面
-
-公网隧道**不指向 DSH 的端口**。宿主端会另起一个只监听 `127.0.0.1` 随机端口的代理，ssh 只转发这个代理端口，
-而这个代理只回答两类请求：
-
-| 请求 | 响应 |
+| Request | Response |
 |---|---|
-| `GET /share/chat-picker/<token>` | 快照 HTML（自包含，无外链资源） |
-| `GET /share/chat-picker/<token>?format=md` | 快照 Markdown |
-| 其他任何路径 / 方法 / 非法 token | 404 或 405，**不会转发给 DSH** |
+| `GET /share/chat-picker/<token>` | Snapshot HTML (self-contained, no external resources) |
+| `GET /share/chat-picker/<token>?format=md` | Snapshot Markdown |
+| Any other path / method / invalid token | 404 or 405, **never forwarded to DSH** |
 
-所以经由公网链接拿不到 GUI、登录页、配对交换或任何 API；唯一的凭据就是快照 token 本身。
-隧道有三重收口：30 分钟到期自动关闭（上限 2 小时）、「生成链接」菜单里的「公网隧道」开关手动关闭、插件 fiber 卸载时强制关闭。
+So a public link exposes no GUI, login page, pairing exchange, or API — the snapshot token itself is the only credential. The tunnel closes three ways: 30-minute expiry (2-hour cap), the menu toggle, and forced shutdown when the plugin unloads.
 
-## 已知限制
+Two tunnel backends, switched automatically:
 
-- **全选会拉取更早的历史**：点「全选」会通过宿主自己的「加载更早」控件逐页拉取并逐页选中，限时 90 秒、最多 400 页；拉不动（连续两页没有新行）就停下并如实提示。手动勾选仍然只针对已加载的内容。
-- **折叠起来的过程内容没有行**：折叠的过程不会出现在导出里，除非展开它；这也意味着勾选结果
-  始终等于"你在屏幕上看到的"。
-- **转发到新会话是"复制 + 新建"**：DSH 没有暴露跨会话的 composer 句柄，所以不会替你粘贴。
-- **HTML 导出**保留结构（标题/列表/代码/表格/引用）但用本插件自己的一套轻量排版，不是宿主主题的
-  像素级复制；图片导出为 `［图片］` 占位符，因为附件地址在别人机器上不可读。
-- 依赖 `ui-chat` 的 `data-chat-*` 标记（在 DSH 0.2.3-alpha.2 上验证）。宿主改结构时，选择器集中在
-  `ROW_SELECTOR` 与 `collectRows()` 两处。
+| Backend | When used | Notes |
+|---|---|---|
+| `cloudflared` | Binary present and runnable | Preferred. Free tier is unthrottled; faster for large snapshots |
+| `localhost.run` (ssh) | cloudflared unavailable or failed to start | Fallback. Uses the system ssh, **zero downloads** |
 
-## 调试
+On startup the plugin probes once with `cloudflared --version` and caches the result (keyed by binary size and mtime, so replacing the binary needs no DSH restart); switching backends kills the failed child process so no stale hostname keeps answering. cloudflared lives in `$DSH_HOME/chat-picker/tools/` (or `DSH_CHAT_PICKER_TOOLS_DIR`); skipping the download is fine, the ssh backend covers it.
 
-控制台里有 `__dshChatPicker`：
+Snapshot responses negotiate **gzip** via `Accept-Encoding` and always carry an explicit `content-length`: snapshots are mostly repeated markup and inline CSS, so compression is typically 10× or better — an order-of-magnitude difference on slow tunnels (a 119 KB snapshot gzips to ~755 B, dropping from 24s to 2.2s over localhost.run). The explicit length lets clients distinguish a complete response from a truncated stream instead of silently accepting a 200 with half a body.
+
+## Known limitations
+
+- **Select-all pulls earlier history**: it pages through the host's own "load earlier" control, selecting as it goes, capped at 90 seconds and 400 pages; if it stalls (two pages with no new rows) it stops and says so. Manual picking only covers what's already loaded.
+- **Collapsed process content has no rows**: folded content won't appear in exports unless expanded — which also means the selection always equals "what you see on screen".
+- **Forward to new session is "copy + create"**: DSH exposes no cross-session composer handle, so it won't paste for you.
+- **HTML export** preserves structure (headings/lists/code/tables/quotes) with this plugin's own lightweight styling, not a pixel-perfect copy of the host theme; images export as a placeholder since attachment URLs aren't readable on someone else's machine.
+- Depends on `ui-chat`'s `data-chat-*` markers (verified on DSH 0.2.3-alpha.2). If the host restructures, the selectors live in just two places: `ROW_SELECTOR` and `collectRows()`.
+
+## Where data lives
+
+By default everything sits under the **DSH home directory**, independent of the machine:
+
+```
+$DSH_HOME/chat-picker/shares/   snapshots + public-origin.txt
+$DSH_HOME/chat-picker/tools/    optional cloudflared binary
+```
+
+If `$DSH_HOME` is unset it falls back to `~/.dsh`. Three override layers, highest priority first:
+
+| Layer | Form |
+|---|---|
+| Bundle row `config` | `config: { shareDir: "...", toolDir: "..." }` |
+| Environment variables | `DSH_CHAT_PICKER_DIR`, `DSH_CHAT_PICKER_TOOLS_DIR` |
+| Default | `$DSH_HOME/chat-picker/...` |
+
+A wrongly-typed `config` value errors at activation instead of silently writing snapshots somewhere unexpected.
+
+## Development & releasing
+
+```bash
+node scripts/run-tests.mjs          # 6 suites, 120 assertions
+node scripts/generate-index.mjs     # generate index.json (needs git + origin remote)
+node scripts/generate-index.mjs --check   # CI: fail if the index is stale
+```
+
+After changing `client.js`, refresh the page; host-side `index.js` changes need the bundle disabled and re-enabled. For debugging, the console has `__dshChatPicker`:
 
 ```js
 __dshChatPicker.state()   // { open, sessionId, selected, rows }
-__dshChatPicker.turns()   // 识别到的轮次：[{ key, turn, rows: [...kind], anchors }]
-__dshChatPicker.rows()    // 原始行：[{ key, kind, turn }]
-__dshChatPicker.format('md' | 'plain' | 'html' | 'json')  // 当前选中内容的导出结果
+__dshChatPicker.turns()   // detected turns: [{ key, turn, rows: [...kind], anchors }]
+__dshChatPicker.rows()    // raw rows: [{ key, kind, turn }]
+__dshChatPicker.format('md' | 'plain' | 'html' | 'json')  // export of the current selection
 ```
 
-轮次数和肉眼看到的问答数不一致时，先看 `turns()`：`rows` 会告诉你这一轮被拆成了哪些行。
+If the turn count doesn't match the Q&A pairs you see, check `turns()` first — `rows` shows how a turn was split.
 
-## 数据放在哪
+DSH has **no official plugin marketplace**; Discover only lists index sources the user added. So "releasing" = pushing the repo and pointing the root `index.json` at the current commit. Steps:
 
-默认全部在 **DSH 主目录**下，与具体机器无关：
+1. Bump `version` in `package.json`;
+2. `git commit` (the index needs a full 40-char commit, so commit before generating);
+3. Run `node scripts/generate-index.mjs` to regenerate `index.json`, then commit it;
+4. `git push` to the default branch (Discover reads `index.json` from the default branch root).
 
-```
-$DSH_HOME/chat-picker/shares/   快照 + public-origin.txt
-$DSH_HOME/chat-picker/tools/    可选的 cloudflared 二进制
-```
+The git source in the index must pin a **lowercase 40-char hex commit**, so step 3 reruns every release. The validator (`@deepseek-ai/dsh-plugin-market-index`) is looked up in the `DSH_INSTALL_DIR` installation; if not found the script still writes the document but prints a "skipping official validation" warning.
 
-`$DSH_HOME` 未设置时退回 `~/.dsh`。三层覆盖，优先级从高到低：
+## Structure
 
-| 层 | 写法 |
+| File | Role |
 |---|---|
-| bundle 行 `config` | `config: { shareDir: "...", toolDir: "..." }` |
-| 环境变量 | `DSH_CHAT_PICKER_DIR`、`DSH_CHAT_PICKER_TOOLS_DIR` |
-| 默认 | `$DSH_HOME/chat-picker/...` |
+| `client.js` | Browser side: entry button, turn picking, Markdown conversion, export, forward, link & tunnel UI |
+| `index.js` | Host side: snapshot read/write routes, public-address persistence, tunnel control routes, login-link capture |
+| `tunnel.js` | Host side: share-prefix-only local proxy + tunnel lifecycle (cloudflared / ssh backends) |
+| `encoding.js` | Snapshot response encoding: gzip negotiation and explicit `content-length` |
+| `paths.js` | Data directory resolution (config → env → `$DSH_HOME`) and cross-platform binary names |
+| `cordis.patch.yml` | Bundle patch inserting the `chat-picker` row |
+| `locale/` | Plugin page title & description (EN/ZH) |
+| `icon.svg` | Plugin page icon |
+| `docs/screenshots/` | README feature illustrations |
+| `scripts/` | Index generation/validation, test runner (not in the npm package) |
+| `test/` | 6 suites: UI skeleton, grouping rules, Markdown, encoding, history loading, index document |
 
-`config` 里写错类型会在激活时直接报错，不会悄悄把快照写到意外的位置。
-
-## 安装
-
-| 方式 | 做法 |
-|---|---|
-| **索引（推荐）** | 侧边栏 **Plugins → Discover → Index sources**，粘贴本仓库地址 `https://github.com/<owner>/dsh-chat-picker`，再从 Discover 安装 |
-| 手动 | `plugin_manager` 的 `install_bundle`，spec 用 `git+https://github.com/<owner>/dsh-chat-picker#<40位commit>` |
-
-索引地址也可以是任意 JSON 地址（`https://…/index.json`），本仓库根目录的 `index.json` 就是格式 1 的索引。
-
-## 发布
-
-DSH **没有官方插件市场**，Discover 只列用户自己添加的索引源。所以"发布"= 把仓库推上去，并让根目录的
-`index.json` 指向当前提交。仓库自带的脚本会生成并用官方校验器验证它：
-
-```bash
-node scripts/run-tests.mjs          # 6 套测试，120 项断言
-node scripts/generate-index.mjs     # 生成 index.json（需要 git 与 origin 远端）
-node scripts/generate-index.mjs --check   # CI：索引过期就失败
-```
-
-发布步骤：
-
-1. 改 `package.json` 的 `version`；
-2. `git commit`（索引需要完整 40 位 commit，所以先提交再生成）；
-3. `node scripts/generate-index.mjs` 重新生成 `index.json`，再提交它;
-4. `git push` 到默认分支（Discover 读默认分支根目录的 `index.json`）。
-
-索引里的 git 源必须钉 **小写 40 位十六进制 commit**，所以每次发版都要重跑第 3 步——脚本就是为此存在的。
-校验器（`@deepseek-ai/dsh-plugin-market-index`）从 `DSH_INSTALL_DIR` 所在安装里找；找不到时脚本仍会写文档，
-但会打印"跳过官方校验"的警告。
-
-## 结构
-
-| 文件 | 作用 |
-|---|---|
-| `client.js` | 浏览器端：入口按钮、按轮勾选、Markdown 转换、导出、转发、链接与隧道入口 |
-| `index.js` | 宿主端：快照读写路由、对外地址持久化、隧道控制路由、登录链接捕获 |
-| `tunnel.js` | 宿主端：只服务分享前缀的本地代理 + 隧道生命周期（cloudflared / ssh 双后端） |
-| `encoding.js` | 快照响应编码：gzip 协商与显式 `content-length` |
-| `paths.js` | 数据目录解析（配置 → 环境变量 → `$DSH_HOME`）与跨平台二进制名 |
-| `cordis.patch.yml` | bundle 补丁，插入 `chat-picker` 行 |
-| `locale/` | 插件页标题与描述（中英） |
-| `icon.svg` | 插件页图标 |
-| `scripts/` | 索引生成与校验、测试运行器（不进 npm 包） |
-| `test/` | 6 套测试：UI 骨架、分组规则、Markdown、编码、历史加载、索引文档 |
-
-## 开发
-
-```bash
-node scripts/run-tests.mjs
-```
-
-改 `client.js` 后浏览器端需要刷新页面；宿主端 `index.js` 变更需要禁用再启用 bundle。
-
-## 许可
+## License
 
 MIT
