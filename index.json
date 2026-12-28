@@ -42,7 +42,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/LCQixing/dsh-chat-picker",
-            "commit": "afa1546a30cfa8b4ece816f5afb07f21d173b328"
+            "commit": "18071c7428a9eff24fb691d317f3204a257ffffa"
           },
           "engines": {
             "dsh": "^0.2.3-alpha.2"
