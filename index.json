@@ -38,11 +38,11 @@
       "versions": [
         {
           "version": "0.1.0",
-          "publishTimestamp": 1796639365,
+          "publishTimestamp": 1798429855,
           "source": {
             "type": "git",
             "url": "https://github.com/LCQixing/dsh-chat-picker",
-            "commit": "c5534d6820e5137c86416d5b50d4f3f3f4ea4cf3"
+            "commit": "afa1546a30cfa8b4ece816f5afb07f21d173b328"
           },
           "engines": {
             "dsh": "^0.2.3-alpha.2"
