@@ -6,7 +6,7 @@
 
 Pulling a few useful turns out of a long conversation no longer means manually drag-selecting text, or exporting everything and deleting the rest. Open pick mode, tick the checkbox next to each question and reply you want, and do whatever you like with the selection. Everything runs locally — no session logs are read and nothing is uploaded.
 
-![Pick mode (UI shown in Chinese)](docs/screenshots/pick-mode.png)
+![Pick mode](docs/screenshots/pick-mode.en.png)
 
 ## Highlights
 
@@ -65,7 +65,7 @@ One implementation note: DSH renders a single reply as multiple `assistant-step`
 
 ## Share links & security
 
-![Generate-link menu (UI shown in Chinese)](docs/screenshots/share-menu.png)
+![Create-link menu](docs/screenshots/share-menu.en.png)
 
 The "Generate link" dropdown has three items:
 
@@ -73,7 +73,7 @@ The "Generate link" dropdown has three items:
 - **Public link**: turns the same snapshot into an https link that external services can open. If the tunnel is off, clicking starts it first.
 - **Public tunnel toggle**: a sliding switch on the right — highlighted when on, grey when off, click to toggle, **auto-closes after 30 minutes**. Status is re-probed from the host every time pick mode opens, so it never shows a stale state.
 
-![Shared snapshot page (UI shown in Chinese)](docs/screenshots/snapshot.png)
+![Shared snapshot page](docs/screenshots/snapshot.en.png)
 
 Security is the point of this design: the public tunnel **does not point at DSH's port**. The host starts a separate proxy listening only on a random `127.0.0.1` port, the tunnel forwards only that proxy, and the proxy answers exactly two kinds of requests —
 
